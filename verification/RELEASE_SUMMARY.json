@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "version": "1.0.0",
+  "exe_sha256": "b16627068ed4b2dad4bab11c7a64e51ce5584c3c42451bfa92707c3cf7b1860f",
+  "pytest_tests": 238,
+  "candidate_assertions": 355,
+  "installed_assertions": 111,
+  "display_scales": [
+    1,
+    1.5,
+    2
+  ],
+  "synthetic_data_only": true,
+  "packaging_phase": "verified_before_upload"
+}

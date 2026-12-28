@@ -1,0 +1,30 @@
+# Local environments and build/cache output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build*/
+dist/
+release*/
+runtime/
+test_runtime/
+mpl_cache/
+z_过程文件/
+
+# Keep experiment projects, binaries and archives out of normal Git history.
+# Publish reviewed binaries and corresponding source archives as Release assets.
+*.spectra
+*.spectra.bak
+*.bak
+*.log
+*.exe
+*.dll
+*.pyd
+*.zip
+*.7z
+*.tif
+*.tiff
+_internal/
+Thumbs.db
+.DS_Store

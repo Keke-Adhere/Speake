@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>从源码运行、测试与构建</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f5f3ef;color:#292d32;font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}header{background:#343534;color:#f8f6f0;padding:23px 6vw;display:flex;align-items:center;gap:18px}header img{width:52px;height:52px}header b{font-size:25px}header span{color:#e0c17e;margin-left:15px}header a{color:#eee}main{max-width:1130px;margin:30px auto;padding:38px 52px;background:#fffefb;border:1px solid #e0dcd1;border-radius:12px;box-shadow:0 8px 32px #22222208}h1{font-size:31px}h2{font-size:25px;margin:46px 0 18px;padding-bottom:10px;border-bottom:2px solid #e7d5ad;color:#554729;scroll-margin-top:18px}h3{font-size:20px;margin-top:28px;color:#655231}p{margin:14px 0}a{color:#426b94;text-underline-offset:3px}li{margin:7px 0}table{border-collapse:collapse;width:100%;margin:22px 0;font-size:15px}th,td{border:1px solid #dcd7ca;padding:11px 14px;text-align:left;vertical-align:top}th{background:#f2ead7}tr:nth-child(even) td{background:#faf8f2}code{font:14px/1.7 Consolas,monospace;background:#f0eee8;padding:2px 5px;border-radius:3px;overflow-wrap:anywhere}pre{background:#f0eee8;padding:18px;border-radius:6px;overflow:auto}pre code{padding:0;overflow-wrap:normal}main img{max-width:100%;height:auto;border-radius:5px}figure{margin:25px 0}blockquote{border-left:4px solid #c4a15d;padding:6px 18px;margin:20px 0;background:#faf6eb}footer{max-width:1130px;margin:20px auto 45px;color:#666;text-align:center;font-size:13px}@media(max-width:760px){main{margin:15px;padding:22px 20px}header{padding:18px 20px}header span{display:block;margin-left:0}table{font-size:13px}th,td{padding:7px}h2{font-size:22px}}@media print{body{background:#fff}header{background:#fff;color:#222;border-bottom:1px solid #aaa}header span{color:#555}main{margin:0;padding:0;border:0;box-shadow:none}table,figure{break-inside:avoid}a{color:#222}footer{display:none}}</style></head><body><header><img src="assets/speake-icon.png" alt="Speake"><div><b>Speake</b><span>光谱分析工具 · 1.0.0</span></div></header><main><h1>从源码运行、测试与构建</h1>
+<p>对应 Speake 1.0.0。Windows x64 构建使用 Python 3.10.4；锁定依赖见源码根目录的 <code>requirements.txt</code>。</p>
+<h2>对应源码</h2>
+<p>仓库中的 <code>src/</code> 为应用源码，<code>tests/</code> 为回归测试，<code>manual/</code> 为内嵌帮助，<code>docs/</code> 和 <code>assets/</code> 为文档与配图。Release 另附 <code>Speake_1.0.0_source.zip</code>；便携包中的 <code>源代码与构建说明.zip</code> 与其一致。见<a href="SOURCE_DOWNLOADS.html">对应源码说明</a>。</p>
+<h2>建立环境并运行</h2>
+<p>以下命令在仓库或源码解压后的根目录执行。Build.ps1 默认使用相邻父目录中的 <code>venv</code>：</p>
+<pre><code>py -3.10 -m venv ..\venv
+..\venv\Scripts\python.exe -m pip install -r .\requirements.txt
+..\venv\Scripts\python.exe .\src\main.py</code></pre>
+<p>Windows 便携版无需另外安装 Python。依赖清单也包含测试和构建工具。</p>
+<h2>回归和流程检查</h2>
+<p>仍在源码根目录执行：</p>
+<pre><code>$env:QT_QPA_PLATFORM = &#x27;offscreen&#x27;
+..\venv\Scripts\python.exe verification/run_isolated_tests.py
+..\venv\Scripts\python.exe src/main.py --speake-test
+..\venv\Scripts\python.exe src/main.py --worksheet-test
+..\venv\Scripts\python.exe src/main.py --practical-test
+..\venv\Scripts\python.exe src/main.py --workflow-test
+..\venv\Scripts\python.exe src/main.py --tracking-test
+..\venv\Scripts\python.exe src/main.py --guided-test
+..\venv\Scripts\python.exe src/main.py --order-test
+..\venv\Scripts\python.exe src/main.py --toolbar-test
+..\venv\Scripts\python.exe src/main.py --fit-workspace-test</code></pre>
+<p>交互运行前恢复窗口显示：</p>
+<pre><code>Remove-Item Env:QT_QPA_PLATFORM -ErrorAction SilentlyContinue
+..\venv\Scripts\python.exe .\src\main.py</code></pre>
+<p>完整回归按模块启动独立 Qt 进程，显式管理 QApplication 的释放；不能将隔离进程通过等同于所有长期单进程压力测试通过。回归报告在 <code>verification/</code>，流程检查报告在 <code>runtime/</code>；检查使用合成数据。</p>
+<h2>打包</h2>
+<pre><code>.\Build.ps1</code></pre>
+<p>脚本先执行九组源码流程检查、生成离线帮助，再用 PyInstaller 构建。暂存产物位于 <code>release_toolbar/Speake_1.0.0</code>，构建工作目录为 <code>build_toolbar_verified</code>，不会直接覆盖现有正式发布目录。</p>
+<p>保留 <code>Speake_1.0.0.spec</code> 的 SVG/PDF 后端、工具栏 SVG、Qt SVG 图标插件、APP 图标和帮助资源；便携包必须完整携带 <code>_internal</code>。应用源码或构建配置更改后应重新构建，并用同一最终 EXE 复验。显示缩放按 100%、150%、200% 分别检查；当前结果见<a href="VERIFICATION.html">验证记录</a>。</p>
+<h2>数据约定</h2>
+<ul><li>科学数据、显示偏移、粗略标记与实际寻峰结果分别保存。</li><li>移除坏点只将工作 Y 置空，保留 X 和行数；计算跳过空值。</li><li>谱线、表列和图件使用固定 ID，显示字母与排列位置可变。</li><li>仅原始数据提供共享顺序调整；图件和结果按谱线身份跟随。</li><li>两种追踪方法保留独立草稿和结果；确认关联当前结果表。</li><li>实时结果表与独立快照分开，快照不随后续轨迹编辑回写。</li><li>保留<a href="THIRD_PARTY_NOTICES.html">第三方声明</a>及许可文本；不提交用户项目、实验数据和运行缓存。</li></ul>
+<h2>已知范围</h2>
+<p>完整 Excel 公式语法、任意双向链式表编辑与第一性原理专用文件比对不属于本版承诺。Voigt 使用高斯／洛伦兹混合近似。长期单进程 Qt 清理问题仍保留在验证范围说明中。</p></main><footer>本地发布文档 · 示例截图使用合成数据 · <a href="README.html">项目首页</a></footer></body></html>

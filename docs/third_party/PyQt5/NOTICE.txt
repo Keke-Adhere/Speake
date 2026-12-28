@@ -1,0 +1,5 @@
+PyQt5 5.15.9
+Author: Riverbank Computing Limited
+License declaration in installed wheel metadata: GPL v3
+https://www.riverbankcomputing.com/software/
+The accompanying GPL-3.0.txt is the standard license text, retained independently of the Speake project license.
